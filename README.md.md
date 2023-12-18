@@ -25,7 +25,7 @@ project-08-V2
 
 
 
-## Step-01: VPC Complete Network Creation in Singapore-Region (ap-southeast-1)
+## Step-01: VPC Complete Network Creation in Mumbai-Region (ap-south-1)
 - 1 vpc
 - 6 subnets (2 public subnets, 2 private subnets, 2 database subnets)
 - 1 route table for public subnets
@@ -35,14 +35,14 @@ project-08-V2
 - 1 nat gateway
 
 
-### Step-01:01: Terraform script for VPC Complete Network Creation: `02-vpc.tf`
+### Step-01:01: Terraform script for VPC Complete Network Creation: `2-vpc.tf`
 ```t
 # VPC
-resource "aws_vpc" "wp_vpc" {
-  cidr_block           = "10.0.0.0/16"
+resource "aws_vpc" "skyage_vpc" {
+  cidr_block           = "172.16.0.0/16"
   enable_dns_hostnames = true
   tags = {
-    "Name" = "pr8-vpc"
+    "Name" = "skyage-vpc"
   }
 }
 
@@ -51,59 +51,59 @@ resource "aws_vpc" "wp_vpc" {
 # 6 subnets (2 public subnets, 2 private subnets, 2 database subnets)
 ######################################################################
 # 2 public subnets
-resource "aws_subnet" "wp-public-subnet-1" {
-  vpc_id            = aws_vpc.wp_vpc.id
-  cidr_block        = "10.0.1.0/24"
-  availability_zone = "ap-southeast-1a"
+resource "aws_subnet" "public_subnet1" {
+  vpc_id            = aws_vpc.skyage_vpc.id
+  cidr_block        = "172.16.1.0/24"
+  availability_zone = "us-east-1a"
   tags = {
-    Name = "public-subnet-1"
+    Name = "PublicSubnet1"
   }
 }
 
-resource "aws_subnet" "wp-public-subnet-2" {
-  vpc_id            = aws_vpc.wp_vpc.id
-  cidr_block        = "10.0.2.0/24"
-  availability_zone = "ap-southeast-1b"
+resource "aws_subnet" "skyage-public-subnet-2" {
+  vpc_id            = aws_vpc.skyage_vpc.id
+  cidr_block        = "172.16.1.0/24"
+  availability_zone = "us-east-1b"
   tags = {
-    Name = "public-subnet-2"
+    Name = "PublicSubnet2"
   }
 }
 
 
 # 2 private subnets
-resource "aws_subnet" "wp-private-subnet-1" {
-  vpc_id            = aws_vpc.wp_vpc.id
-  cidr_block        = "10.0.3.0/24"
-  availability_zone = "ap-southeast-1a"
+resource "aws_subnet" "skyage-private-subnet-1" {
+  vpc_id            = aws_vpc.skyage_vpc.id
+  cidr_block        = "172.16.1.0/24"
+  availability_zone = "us-east-1a"
   tags = {
-    Name = "private-subnet-1"
+    Name = "PrivateSubnet1"
   }
 }
 
-resource "aws_subnet" "wp-private-subnet-2" {
-  vpc_id            = aws_vpc.wp_vpc.id
-  cidr_block        = "10.0.4.0/24"
-  availability_zone = "ap-southeast-1b"
+resource "aws_subnet" "skyage-private-subnet-2" {
+  vpc_id            = aws_vpc.skyage_vpc.id
+  cidr_block        = "172.16.1.0/24"
+  availability_zone = "us-east-1a"
   tags = {
-    Name = "private-subnet-2"
+    Name = "PrivateSubnet2"
   }
 }
 
 
 # 2 database subnets
-resource "aws_subnet" "wp-database-subnet-1" {
-  vpc_id            = aws_vpc.wp_vpc.id
-  cidr_block        = "10.0.5.0/24"
-  availability_zone = "ap-southeast-1a"
+resource "aws_subnet" "skyage-database-subnet-1" {
+  vpc_id            = aws_vpc.skyage_vpc.id
+  cidr_block        = "172.16.5.0/24"
+  availability_zone = "us-east-1a"
   tags = {
     Name = "database-subnet-1"
   }
 }
 
-resource "aws_subnet" "wp-database-subnet-2" {
-  vpc_id            = aws_vpc.wp_vpc.id
+resource "aws_subnet" "skyage-database-subnet-2" {
+  vpc_id            = aws_vpc.skyage_vpc.id
   cidr_block        = "10.0.6.0/24"
-  availability_zone = "ap-southeast-1b"
+  availability_zone = "us-east-1a"
   tags = {
     Name = "database-subnet-2"
   }
@@ -111,8 +111,8 @@ resource "aws_subnet" "wp-database-subnet-2" {
 
 
 # Internet Gateway
-resource "aws_internet_gateway" "wp_igw" {
-  vpc_id = aws_vpc.wp_vpc.id
+resource "aws_internet_gateway" "skyage_igw" {
+  vpc_id = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "pr8-igw"
   }
@@ -125,15 +125,15 @@ resource "aws_eip" "nat_eip" {
 }
 
 # Nat Gateway
-resource "aws_nat_gateway" "wp-nat-gw" {
+resource "aws_nat_gateway" "skyage-nat-gw" {
   allocation_id = aws_eip.nat_eip.id
-  subnet_id     = aws_subnet.wp-public-subnet-1.id
+  subnet_id     = aws_subnet.skyage-public-subnet-1.id
   tags = {
     Name = "pr8-nat-gw"
   }
   # To ensure proper ordering, it is recommended to add an explicit dependency
   # on the Internet Gateway for the VPC.
-  depends_on = [aws_internet_gateway.wp_igw]
+  depends_on = [aws_internet_gateway.skyage_igw]
 }
 
 
@@ -143,8 +143,8 @@ resource "aws_nat_gateway" "wp-nat-gw" {
 # Add Internet Gateway into public route table
 ######################################################
 # public route table
-resource "aws_route_table" "wp-public-rt" {
-  vpc_id = aws_vpc.wp_vpc.id
+resource "aws_route_table" "skyage-public-rt" {
+  vpc_id = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "public-rt"
   }
@@ -152,20 +152,20 @@ resource "aws_route_table" "wp-public-rt" {
 
 # Associate both public subnets with public route table
 resource "aws_route_table_association" "public_subnet_association-1" {
-  route_table_id = aws_route_table.wp-public-rt.id
-  subnet_id      = aws_subnet.wp-public-subnet-1.id
+  route_table_id = aws_route_table.skyage-public-rt.id
+  subnet_id      = aws_subnet.skyage-public-subnet-1.id
 }
 
 resource "aws_route_table_association" "public_subnet_association-2" {
-  route_table_id = aws_route_table.wp-public-rt.id
-  subnet_id      = aws_subnet.wp-public-subnet-2.id
+  route_table_id = aws_route_table.skyage-public-rt.id
+  subnet_id      = aws_subnet.skyage-public-subnet-2.id
 }
 
 # Add Internet Gateway into public route table
-resource "aws_route" "wp-route-igw" {
-  route_table_id         = aws_route_table.wp-public-rt.id
+resource "aws_route" "skyage-route-igw" {
+  route_table_id         = aws_route_table.skyage-public-rt.id
   destination_cidr_block = "0.0.0.0/0"
-  gateway_id             = aws_internet_gateway.wp_igw.id
+  gateway_id             = aws_internet_gateway.skyage_igw.id
 }
 
 
@@ -175,8 +175,8 @@ resource "aws_route" "wp-route-igw" {
 # Add Nat Gateway into private route table
 ######################################################
 # private route table
-resource "aws_route_table" "wp-private-rt" {
-  vpc_id = aws_vpc.wp_vpc.id
+resource "aws_route_table" "skyage-private-rt" {
+  vpc_id = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "private-rt"
   }
@@ -184,20 +184,20 @@ resource "aws_route_table" "wp-private-rt" {
 
 # Associate both private subnets with private route table
 resource "aws_route_table_association" "private_subnet_association-1" {
-  route_table_id = aws_route_table.wp-private-rt.id
-  subnet_id      = aws_subnet.wp-private-subnet-1.id
+  route_table_id = aws_route_table.skyage-private-rt.id
+  subnet_id      = aws_subnet.skyage-private-subnet-1.id
 }
 
 resource "aws_route_table_association" "private_subnet_association-2" {
-  route_table_id = aws_route_table.wp-private-rt.id
-  subnet_id      = aws_subnet.wp-private-subnet-2.id
+  route_table_id = aws_route_table.skyage-private-rt.id
+  subnet_id      = aws_subnet.skyage-private-subnet-2.id
 }
 
 # Add Nat Gateway into private route table
-resource "aws_route" "wp-route-nat-gw" {
-  route_table_id         = aws_route_table.wp-private-rt.id
+resource "aws_route" "skyage-route-nat-gw" {
+  route_table_id         = aws_route_table.skyage-private-rt.id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = aws_nat_gateway.wp-nat-gw.id
+  nat_gateway_id         = aws_nat_gateway.skyage-nat-gw.id
 }
 
 
@@ -206,8 +206,8 @@ resource "aws_route" "wp-route-nat-gw" {
 # database subnets association into database route table
 ######################################################
 # database route table
-resource "aws_route_table" "wp-database-rt" {
-  vpc_id = aws_vpc.wp_vpc.id
+resource "aws_route_table" "skyage-database-rt" {
+  vpc_id = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "database-rt"
   }
@@ -215,13 +215,13 @@ resource "aws_route_table" "wp-database-rt" {
 
 # Associate both database subnets with database route table
 resource "aws_route_table_association" "database_subnet_association-1" {
-  route_table_id = aws_route_table.wp-database-rt.id
-  subnet_id      = aws_subnet.wp-database-subnet-1.id
+  route_table_id = aws_route_table.skyage-database-rt.id
+  subnet_id      = aws_subnet.skyage-database-subnet-1.id
 }
 
 resource "aws_route_table_association" "database_subnet_association-2" {
-  route_table_id = aws_route_table.wp-database-rt.id
-  subnet_id      = aws_subnet.wp-database-subnet-2.id
+  route_table_id = aws_route_table.skyage-database-rt.id
+  subnet_id      = aws_subnet.skyage-database-subnet-2.id
 }
 ```
 
@@ -237,15 +237,15 @@ resource "aws_route_table_association" "database_subnet_association-2" {
 ![Untitled Diagram drawio (23)](https://user-images.githubusercontent.com/112654341/228327387-8057dbb8-060a-462a-978f-237e3d047426.png)
 
 
-### Step-02:01: Terraform script for security groups: `03-security-group.tf`
+### Step-02:01: Terraform script for security groups: `3-security-group.tf`
 ```t
 #####################################
 # security group for bastion-server
 #####################################
-resource "aws_security_group" "wp-bastion-sg" {
+resource "aws_security_group" "skyage-bastion-sg" {
   name        = "bastion-sg"
   description = "Allow port 22 from anywhere"
-  vpc_id      = aws_vpc.wp_vpc.id
+  vpc_id      = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "sg-for-bastion-server"
   }
@@ -269,10 +269,10 @@ resource "aws_security_group" "wp-bastion-sg" {
 ############################
 # security group for ALB
 ############################
-resource "aws_security_group" "wp-ALB-SG" {
+resource "aws_security_group" "skyage-ALB-SG" {
   name        = "ALB-SG"
   description = "Allow port 80 and 443 from anywhere"
-  vpc_id      = aws_vpc.wp_vpc.id
+  vpc_id      = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "sg-for-pr8-alb"
   }
@@ -305,10 +305,10 @@ resource "aws_security_group" "wp-ALB-SG" {
 ###################################
 # security group for app-servers
 ###################################
-resource "aws_security_group" "wp-App-SG" {
+resource "aws_security_group" "skyage-App-SG" {
   name        = "App-SG"
   description = "Allow port 22 from bastion-sg and 80 from ALB-SG"
-  vpc_id      = aws_vpc.wp_vpc.id
+  vpc_id      = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "sg-for-app-servers"
   }
@@ -316,14 +316,14 @@ resource "aws_security_group" "wp-App-SG" {
     from_port       = 22
     to_port         = 22
     protocol        = "tcp"
-    security_groups = [aws_security_group.wp-bastion-sg.id]
+    security_groups = [aws_security_group.skyage-bastion-sg.id]
     description     = "allow-trrafic-from-bastion-sg-only"
   }
   ingress {
     from_port       = 80
     to_port         = 80
     protocol        = "tcp"
-    security_groups = [aws_security_group.wp-ALB-SG.id]
+    security_groups = [aws_security_group.skyage-ALB-SG.id]
     description     = "allow-trrafic-from-ALB-SG-only"
   }
   /*
@@ -331,7 +331,7 @@ resource "aws_security_group" "wp-App-SG" {
     from_port       = 443
     to_port         = 443
     protocol        = "tcp"
-    security_groups = [aws_security_group.wp-ALB-SG.id]
+    security_groups = [aws_security_group.skyage-ALB-SG.id]
     description     = "allow-trrafic-from-ALB-SG-only"
   }
   */
@@ -348,10 +348,10 @@ resource "aws_security_group" "wp-App-SG" {
 ###################################
 # security group for RDS-server
 ###################################
-resource "aws_security_group" "wp-DB-SG" {
+resource "aws_security_group" "skyage-DB-SG" {
   name        = "DB-SG"
   description = "Allow port 3306 from App-SG only"
-  vpc_id      = aws_vpc.wp_vpc.id
+  vpc_id      = aws_vpc.skyage_vpc.id
   tags = {
     "Name" = "sg-for-RDS-server"
   }
@@ -359,7 +359,7 @@ resource "aws_security_group" "wp-DB-SG" {
     from_port       = 3306
     to_port         = 3306
     protocol        = "tcp"
-    security_groups = [aws_security_group.wp-App-SG.id]
+    security_groups = [aws_security_group.skyage-App-SG.id]
     description     = "allow-trrafic-from-App-SG-only"
   }
   egress {
@@ -380,7 +380,7 @@ resource "aws_security_group" "wp-DB-SG" {
 - create rds-server with mysql engine
 
 
-### Step-03:01: Terraform script for rds instance: `04-rds.tf`
+### Step-03:01: Terraform script for rds instance: `4-rds.tf`
 ```t
 #############################
 # DB Subnet Group creation
@@ -388,7 +388,7 @@ resource "aws_security_group" "wp-DB-SG" {
 resource "aws_db_subnet_group" "db_sub_group" {
   name        = "db-subnet-group"
   description = "db-subnet-group-for-rds-server"
-  subnet_ids  = [aws_subnet.wp-database-subnet-1.id, aws_subnet.wp-database-subnet-2.id]
+  subnet_ids  = [aws_subnet.skyage-database-subnet-1.id, aws_subnet.skyage-database-subnet-2.id]
   tags = {
     Name = "My-DB-subnet-group"
   }
@@ -408,8 +408,8 @@ resource "aws_db_instance" "db_instance" {
   allocated_storage        = 20
   db_subnet_group_name     = aws_db_subnet_group.db_sub_group.id
   multi_az                 = false
-  vpc_security_group_ids   = [aws_security_group.wp-DB-SG.id]
-  availability_zone        = "ap-southeast-1a"
+  vpc_security_group_ids   = [aws_security_group.skyage-DB-SG.id]
+  availability_zone        = "us-east-1a"
   port                     = 3306
   publicly_accessible      = false
   skip_final_snapshot      = true
@@ -425,7 +425,7 @@ resource "aws_db_instance" "db_instance" {
 	- here we add `shell-scripts` into `user-data` for install all tools & dependencies for `wordpress` application deployment
 
 
-### Step-04:01: Terraform script for `Instance` creation: `05-ec2.tf`
+### Step-04:01: Terraform script for `Instance` creation: `5-ec2.tf`
 ```t
 # Data source:  Get latest AMI ID for Amazon Linux2 OS
 data "aws_ami" "amazon_linux_2" {
@@ -488,11 +488,11 @@ sudo rm -R wordpress
 sudo rm latest.tar.gz
 
 # STEP 6 - Configure Wordpress
-sudo cp ./wp-config-sample.php ./wp-config.php
-sudo sed -i "s/'database_name_here'/'$DBName'/g" wp-config.php
-sudo sed -i "s/'username_here'/'$DBUser'/g" wp-config.php
-sudo sed -i "s/'password_here'/'$DBPassword'/g" wp-config.php
-sudo sed -i "s/'localhost'/'$DBEndpoint'/g" wp-config.php
+sudo cp ./skyage-config-sample.php ./skyage-config.php
+sudo sed -i "s/'database_name_here'/'$DBName'/g" skyage-config.php
+sudo sed -i "s/'username_here'/'$DBUser'/g" skyage-config.php
+sudo sed -i "s/'password_here'/'$DBPassword'/g" skyage-config.php
+sudo sed -i "s/'localhost'/'$DBEndpoint'/g" skyage-config.php
 
 # Step 6a - permissions 
 sudo usermod -a -G apache ec2-user    #Add your user (in this case, ec2-user) to the apache group. 
@@ -514,13 +514,13 @@ EOT
 
 
 # bastion-server in public-subnet-1
-resource "aws_instance" "wp-bastion-server" {
+resource "aws_instance" "skyage-bastion-server" {
   ami                         = data.aws_ami.amazon_linux_2.id
   instance_type               = "t2.micro"
-  key_name                    = "wp-project"
-  subnet_id                   = aws_subnet.wp-public-subnet-1.id
+  key_name                    = "skyage-project"
+  subnet_id                   = aws_subnet.skyage-public-subnet-1.id
   associate_public_ip_address = "true"
-  vpc_security_group_ids      = [aws_security_group.wp-bastion-sg.id]
+  vpc_security_group_ids      = [aws_security_group.skyage-bastion-sg.id]
   tags = {
     "Name" = "bastion-server"
   }
@@ -528,13 +528,13 @@ resource "aws_instance" "wp-bastion-server" {
 
 
 # two app-servers in private-subnets
-resource "aws_instance" "wp-app-server-1" {
+resource "aws_instance" "skyage-app-server-1" {
   ami                         = data.aws_ami.amazon_linux_2.id
   instance_type               = "t2.micro"
-  key_name                    = "wp-project"
-  subnet_id                   = aws_subnet.wp-private-subnet-1.id
+  key_name                    = "skyage-project"
+  subnet_id                   = aws_subnet.skyage-private-subnet-1.id
   associate_public_ip_address = "false"
-  vpc_security_group_ids      = [aws_security_group.wp-App-SG.id]
+  vpc_security_group_ids      = [aws_security_group.skyage-App-SG.id]
   user_data                   = base64encode(local.user_data)
   #user_data = file("deploy-app.sh")
   tags = {
@@ -546,13 +546,13 @@ resource "aws_instance" "wp-app-server-1" {
 }
 
 
-resource "aws_instance" "wp-app-server-2" {
+resource "aws_instance" "skyage-app-server-2" {
   ami                         = data.aws_ami.amazon_linux_2.id
   instance_type               = "t2.micro"
-  key_name                    = "wp-project"
-  subnet_id                   = aws_subnet.wp-private-subnet-2.id
+  key_name                    = "skyage-project"
+  subnet_id                   = aws_subnet.skyage-private-subnet-2.id
   associate_public_ip_address = "false"
-  vpc_security_group_ids      = [aws_security_group.wp-App-SG.id]
+  vpc_security_group_ids      = [aws_security_group.skyage-App-SG.id]
   user_data                   = base64encode(local.user_data)
   #user_data = file("deploy-app.sh")
   tags = {
@@ -571,15 +571,15 @@ resource "aws_instance" "wp-app-server-2" {
 - create alb
 
 
-### Step-05:01: Terraform script for `target group` & `Application load-balancer`: `06-alb.tf` 
+### Step-05:01: Terraform script for `target group` & `Application load-balancer`: `6-alb.tf` 
 ```t
 # target group
-resource "aws_lb_target_group" "wp_tg" {
+resource "aws_lb_target_group" "skyage_tg" {
   target_type = "instance"
   name        = "pr8-target-group"
   port        = 80
   protocol    = "HTTP"
-  vpc_id      = aws_vpc.wp_vpc.id
+  vpc_id      = aws_vpc.skyage_vpc.id
 
   stickiness { #here no need to enabled this stickiness argument,#
     #enabled = true
@@ -601,25 +601,25 @@ resource "aws_lb_target_group" "wp_tg" {
 
 # aws_lb_target_group_attachment 
 resource "aws_lb_target_group_attachment" "instances-attachment-1" {
-  target_group_arn = aws_lb_target_group.wp_tg.arn
-  target_id        = aws_instance.wp-app-server-1.id
+  target_group_arn = aws_lb_target_group.skyage_tg.arn
+  target_id        = aws_instance.skyage-app-server-1.id
   port             = 80
 }
 
 resource "aws_lb_target_group_attachment" "instances-attachment-2" {
-  target_group_arn = aws_lb_target_group.wp_tg.arn
-  target_id        = aws_instance.wp-app-server-2.id
+  target_group_arn = aws_lb_target_group.skyage_tg.arn
+  target_id        = aws_instance.skyage-app-server-2.id
   port             = 80
 }
 
 
 # ALP
-resource "aws_lb" "wp_alb" {
+resource "aws_lb" "skyage_alb" {
   name                       = "pr8-alb"
   internal                   = false
   load_balancer_type         = "application"
-  subnets                    = [aws_subnet.wp-public-subnet-1.id, aws_subnet.wp-public-subnet-2.id]
-  security_groups            = [aws_security_group.wp-ALB-SG.id]
+  subnets                    = [aws_subnet.skyage-public-subnet-1.id, aws_subnet.skyage-public-subnet-2.id]
+  security_groups            = [aws_security_group.skyage-ALB-SG.id]
   enable_deletion_protection = false
   /* "enable_deletion_protection" If true, deletion of the load balancer will be disabled via 
   the AWS API. This will prevent Terraform from deleting the load balancer.*/
@@ -628,12 +628,12 @@ resource "aws_lb" "wp_alb" {
 
 # Load Balancer Listener on port 80
 resource "aws_lb_listener" "alb_forward_listener_80" {
-  load_balancer_arn = aws_lb.wp_alb.arn
+  load_balancer_arn = aws_lb.skyage_alb.arn
   port              = "80"
   protocol          = "HTTP"
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.wp_tg.arn
+    target_group_arn = aws_lb_target_group.skyage_tg.arn
   }
 }
 
@@ -641,7 +641,7 @@ resource "aws_lb_listener" "alb_forward_listener_80" {
 /*
 # Load Balancer Listener on port 443
 resource "aws_lb_listener" "alb_forward_listener_443" {
-  load_balancer_arn = aws_lb.wp_alb.arn
+  load_balancer_arn = aws_lb.skyage_alb.arn
   port              = "443"
   protocol          = "HTTPS"
   ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
@@ -649,7 +649,7 @@ resource "aws_lb_listener" "alb_forward_listener_443" {
   certificate_arn = "arn:aws:acm:ap-southeast-1:214262210418:certificate/9af787ff-2d1d-41e2-bc18-2a1687a70023"
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.wp_tg.arn
+    target_group_arn = aws_lb_target_group.skyage_tg.arn
   }
 }
 */
